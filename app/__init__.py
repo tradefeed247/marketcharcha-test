@@ -1,0 +1,1 @@
+# TickerTalk Backend app package
