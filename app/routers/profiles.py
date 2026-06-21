@@ -45,7 +45,7 @@ async def get_my_profile(authorization: Optional[str] = Header(None)):
     # Auto-create basic profile
     basic_profile = {
         "id": user["id"],
-        "username": user.get("email", "user").split("@")[0] if user.get("email") else "user",
+        "username": user.get("email") or f"user_{user['id'][:8]}",
         "full_name": "New User",
     }
     insert_res = supabase.table("profiles").insert(basic_profile).execute()

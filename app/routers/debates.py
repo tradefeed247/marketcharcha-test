@@ -123,6 +123,24 @@ async def create_debate(
     else:
         associated_type = "market"
 
+    # Ensure a profile row exists (debates has FK to profiles.id)
+    try:
+        prof = (
+            supabase.table("profiles")
+            .select("id")
+            .eq("id", user["id"])
+            .maybe_single()
+            .execute()
+        )
+        if not prof.data:
+            basic = {
+                "id": user["id"],
+                "username": user.get("email") or f"user_{user['id'][:8]}",
+            }
+            supabase.table("profiles").insert(basic).execute()
+    except Exception:
+        pass  # best effort; the insert below will fail with real error if critical
+
     # Insert debate
     insert_data = {
         "user_id": user["id"],
@@ -134,7 +152,7 @@ async def create_debate(
         "associated_sector_id": associated_sector_id,
     }
 
-    insert_res = supabase.table("debates").insert(insert_data).execute()
+    insert_res = supabase.table("debates").insert(insert_data).select().execute()
     if not insert_res.data:
         raise HTTPException(500, detail="Failed to create debate")
 
